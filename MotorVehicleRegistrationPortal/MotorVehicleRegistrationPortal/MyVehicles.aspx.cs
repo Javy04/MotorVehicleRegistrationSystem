@@ -6,8 +6,18 @@ using System.Web.UI;
 
 namespace MotorVehicleRegistrationPortal
 {
+    /// <summary>
+    /// Displays all motor vehicles currently linked to the authenticated user's profile
+    /// and provides navigation to link additional vehicles or initiate registration renewals.
+    /// </summary>
     public partial class MyVehicles : Page
     {
+        /// <summary>
+        /// Verifies that the user is authenticated, populates the user greeting,
+        /// and binds the linked vehicles GridView on initial page load.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the page load.</param>
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["UserId"] == null)
@@ -28,6 +38,11 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Clears and abandons the active user session and redirects to the login page.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the click event.</param>
         protected void btnLogout_Click(object sender, EventArgs e)
         {
             Session.Clear();
@@ -36,6 +51,10 @@ namespace MotorVehicleRegistrationPortal
             Context.ApplicationInstance.CompleteRequest();
         }
 
+        /// <summary>
+        /// Queries the UserVehicles and Vehicles tables for all vehicles associated with
+        /// the current user's UserId and binds the results to the GridView.
+        /// </summary>
         private void LoadLinkedVehicles()
         {
             ConnectionStringSettings connSetting = ConfigurationManager.ConnectionStrings["MVRSConnectionString"];
@@ -84,6 +103,11 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Displays a styled, HTML-encoded status or error banner at the top of the dashboard.
+        /// </summary>
+        /// <param name="message">The status message text to display.</param>
+        /// <param name="isError">True to apply error styling (alert-danger); false for success styling (alert-success).</param>
         private void ShowMessage(string message, bool isError)
         {
             pnlStatus.Visible = true;

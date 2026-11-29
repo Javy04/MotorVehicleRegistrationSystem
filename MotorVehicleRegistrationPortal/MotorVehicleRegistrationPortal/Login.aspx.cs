@@ -5,8 +5,16 @@ using System.Web.UI;
 
 namespace MotorVehicleRegistrationPortal
 {
+    /// <summary>
+    /// Handles user authentication, session initialization, and sign-out operations for the portal.
+    /// </summary>
     public partial class Login : Page
     {
+        /// <summary>
+        /// Initializes the login view on first page load based on the user's current session state.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the page load.</param>
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -15,6 +23,12 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Validates user credentials against the Users table, initializes session variables on success,
+        /// and redirects authenticated users to the My Vehicles dashboard.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the click event.</param>
         protected void btnLogin_Click(object sender, EventArgs e)
         {
             string username = txtUsername.Text.Trim();
@@ -53,7 +67,7 @@ namespace MotorVehicleRegistrationPortal
                             {
                                 string storedPassword = reader["PasswordHash"].ToString();
 
-                                // Replace with a proper password hash check once your team sets hashing
+                                // Note: Plain-text comparison used for seeded prototype credentials; replace with salted password hashing in production.
                                 if (storedPassword == password)
                                 {
                                     Session["UserId"] = Convert.ToInt32(reader["UserId"]);
@@ -77,6 +91,11 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Clears and abandons the active user session and redirects back to the login page.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the click event.</param>
         protected void btnSignOut_Click(object sender, EventArgs e)
         {
             Session.Clear();
@@ -85,6 +104,9 @@ namespace MotorVehicleRegistrationPortal
             Context.ApplicationInstance.CompleteRequest();
         }
 
+        /// <summary>
+        /// Toggles visibility between the login form and the active-user panel depending on session state.
+        /// </summary>
         private void UpdateViewState()
         {
             bool isLoggedIn = Session["UserId"] != null;
@@ -100,6 +122,10 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Displays an HTML-encoded validation or authentication error message on the login form.
+        /// </summary>
+        /// <param name="message">The error message to display to the user.</param>
         private void ShowError(string message)
         {
             pnlMessage.Visible = true;

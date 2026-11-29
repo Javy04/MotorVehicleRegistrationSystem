@@ -8,8 +8,17 @@ using System.Web.UI.WebControls;
 
 namespace MotorVehicleRegistrationPortal
 {
+    /// <summary>
+    /// Manages the motor vehicle registration renewal workflow, including live SOAP verification
+    /// of Insurance and Fitness status, expiry date calculation (6 months or 1 year), and transactional persistence.
+    /// </summary>
     public partial class RenewVehicle : Page
     {
+        /// <summary>
+        /// Verifies an active user session and populates the linked vehicle dropdown on initial page load.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the page load.</param>
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["UserId"] == null)
@@ -25,6 +34,11 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Resets prior verification and status banners and loads details for the newly selected vehicle.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the dropdown selection change.</param>
         protected void ddlVehicles_SelectedIndexChanged(object sender, EventArgs e)
         {
             pnlStatus.Visible = false;
@@ -32,11 +46,22 @@ namespace MotorVehicleRegistrationPortal
             LoadSelectedVehicleDetails();
         }
 
+        /// <summary>
+        /// Recalculates and updates the projected new registration expiry date when the renewal term changes.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the radio button selection change.</param>
         protected void rblDuration_SelectedIndexChanged(object sender, EventArgs e)
         {
             LoadSelectedVehicleDetails();
         }
 
+        /// <summary>
+        /// Invokes the Insurance and Fitness SOAP web services for the selected vehicle, blocks renewal if either
+        /// check is invalid or expired, and commits the updated registration expiry date when both checks pass.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the click event.</param>
         protected void btnRenew_Click(object sender, EventArgs e)
         {
             pnlStatus.Visible = false;
@@ -124,6 +149,10 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Loads all vehicles linked to the authenticated user into the selection dropdown and preselects
+        /// a vehicle if a valid <c>vehicleId</c> query string parameter is supplied.
+        /// </summary>
         private void BindUserVehicles()
         {
             ConnectionStringSettings connSetting = ConfigurationManager.ConnectionStrings["MVRSConnectionString"];
@@ -196,6 +225,10 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Populates the vehicle summary labels (plate, chassis, make/model/year, current expiry, and projected expiry)
+        /// for the currently selected vehicle and duration.
+        /// </summary>
         private void LoadSelectedVehicleDetails()
         {
             int vehicleId;
@@ -225,6 +258,12 @@ namespace MotorVehicleRegistrationPortal
             lblProjectedExpiry.Text = projectedExpiry.ToString("yyyy-MM-dd");
         }
 
+        /// <summary>
+        /// Retrieves a single vehicle record only if it is actively linked to the specified user account.
+        /// </summary>
+        /// <param name="userId">The authenticated user's ID.</param>
+        /// <param name="vehicleId">The target vehicle's ID.</param>
+        /// <returns>A <see cref="DataRow"/> containing vehicle attributes, or <c>null</c> if not found or unlinked.</returns>
         private DataRow GetLinkedVehicleById(int userId, int vehicleId)
         {
             ConnectionStringSettings connSetting = ConfigurationManager.ConnectionStrings["MVRSConnectionString"];
@@ -270,6 +309,16 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Atomically updates the vehicle's <c>RegistrationExpiryDate</c> in <c>Vehicles</c> and logs an audit record
+        /// in <c>RegistrationRenewals</c> within a single database transaction.
+        /// </summary>
+        /// <param name="userId">The ID of the user performing the renewal.</param>
+        /// <param name="vehicleId">The ID of the renewed vehicle.</param>
+        /// <param name="previousExpiry">The vehicle's expiry date prior to renewal.</param>
+        /// <param name="newExpiry">The newly calculated expiry date.</param>
+        /// <param name="renewalMonths">The renewal duration in months (6 or 12).</param>
+        /// <returns><c>true</c> if the transaction committed successfully; otherwise, <c>false</c>.</returns>
         private bool SaveVehicleRenewal(int userId, int vehicleId, DateTime previousExpiry, DateTime newExpiry, int renewalMonths)
         {
             ConnectionStringSettings connSetting = ConfigurationManager.ConnectionStrings["MVRSConnectionString"];
@@ -300,7 +349,6 @@ namespace MotorVehicleRegistrationPortal
                                 updateCmd.ExecuteNonQuery();
                             }
 
-                            // Verify these column names match your team's RegistrationRenewals table in the SQL script
                             string insertHistorySql = @"
                                 INSERT INTO dbo.RegistrationRenewals
                                     (VehicleId, UserId, PreviousExpiryDate, NewExpiryDate, RenewalPeriodMonths, RenewalDate)
@@ -335,6 +383,11 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Renders the live Insurance and Fitness verification badges, messages, and expiry dates in the UI panel.
+        /// </summary>
+        /// <param name="insurance">The verification result returned by the Insurance SOAP service.</param>
+        /// <param name="fitness">The verification result returned by the Fitness SOAP service.</param>
         private void DisplayVerificationResults(VerificationResult insurance, VerificationResult fitness)
         {
             pnlVerificationResults.Visible = true;
@@ -354,6 +407,11 @@ namespace MotorVehicleRegistrationPortal
                 : "N/A";
         }
 
+        /// <summary>
+        /// Displays a styled, HTML-encoded alert banner for renewal outcomes or validation errors.
+        /// </summary>
+        /// <param name="message">The message text to display.</param>
+        /// <param name="isError">True to apply error styling (alert-danger); false for success styling (alert-success).</param>
         private void ShowStatus(string message, bool isError)
         {
             pnlStatus.Visible = true;

@@ -6,8 +6,17 @@ using System.Web.UI;
 
 namespace MotorVehicleRegistrationPortal
 {
+    /// <summary>
+    /// Allows authenticated users to search for an existing motor vehicle by license plate
+    /// and chassis number and link it to their portal profile.
+    /// </summary>
     public partial class LinkVehicle : Page
     {
+        /// <summary>
+        /// Ensures the user has an active session before rendering the vehicle linking form.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the page load.</param>
         protected void Page_Load(object sender, EventArgs e)
         {
             if (Session["UserId"] == null)
@@ -18,6 +27,12 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Validates the submitted license plate and chassis number, checks that the vehicle exists
+        /// and is not already claimed in UserVehicles, and links it to the logged-in user.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the click event.</param>
         protected void btnLinkVehicle_Click(object sender, EventArgs e)
         {
             string licensePlate = txtLicensePlate.Text.Trim().ToUpperInvariant();
@@ -112,6 +127,11 @@ namespace MotorVehicleRegistrationPortal
             }
         }
 
+        /// <summary>
+        /// Displays a styled, HTML-encoded feedback message below the vehicle linking form.
+        /// </summary>
+        /// <param name="message">The status or validation message to display.</param>
+        /// <param name="isError">True to apply error styling (alert-danger); false for success styling (alert-success).</param>
         private void ShowMessage(string message, bool isError)
         {
             pnlMessage.Visible = true;

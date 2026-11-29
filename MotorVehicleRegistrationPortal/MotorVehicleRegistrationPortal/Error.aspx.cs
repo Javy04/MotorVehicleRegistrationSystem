@@ -3,8 +3,18 @@ using System.Web.UI;
 
 namespace MotorVehicleRegistrationPortal
 {
+    /// <summary>
+    /// Renders user-friendly HTTP error and system notice messages without exposing sensitive
+    /// stack traces or internal server details.
+    /// </summary>
     public partial class Error : Page
     {
+        /// <summary>
+        /// Reads the <c>code</c> query string parameter on initial page load and configures the
+        /// displayed error code, heading, and safe user message accordingly.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">Event arguments for the page load.</param>
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
