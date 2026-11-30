@@ -106,7 +106,7 @@ The renewal workflow (`RenewVehicle.aspx`) consumes two local ASMX SOAP endpoint
 
 | Role | Assigned Responsibilities |
 | :--- | :--- |
-| **Javone-Anthony Gordon - 2206126** | Shared Master Page & Bootstrap UI shell, user login/authentication flow, linked vehicles dashboard, vehicle linking workflow, BRD Functional Requirements |
-| **Member 2** | 6-month / 1-year registration renewal engine, SOAP client integration, validation & blocking rules, portal-wide error handling, BRD Non-Functional Requirements |
+| **Javone-Anthony Gordon - 2206126** | Shared Master Page & Bootstrap UI shell, user login/authentication flow, linked vehicles dashboard, vehicle linking workflow, mobile site functionality, BRD Functional Requirements |
+| **Kemone Laws - 2109446** | 6-month / 1-year registration renewal engine, SOAP client integration, validation & blocking rules, portal-wide error handling, BRD Non-Functional Requirements |
 | **Karundi Edwards - 2405324** | 3NF database design, `MVRS_MasterSetup.sql` DDL & test data seeding, `InsuranceService.asmx` & `FitnessService.asmx` SOAP web services, ERD |
 | **Camreece Thompson - 2202901** | Solution service references & HTTPS configuration, XML code documentation, end-to-end fresh-clone deployment verification, `README.md`, BRD & Solution Design Document |
