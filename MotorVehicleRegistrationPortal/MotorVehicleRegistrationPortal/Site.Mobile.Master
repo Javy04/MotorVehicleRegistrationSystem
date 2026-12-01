@@ -15,7 +15,7 @@
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
     <asp:ContentPlaceHolder runat="server" ID="HeadContent" />
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 overflow-x-hidden">
     <form id="form1" runat="server">
         <asp:ScriptManager runat="server">
             <Scripts>
@@ -63,8 +63,11 @@
                         </li>
                     </ul>
 
+                    <!-- User Session Status -->
                     <div class="d-flex align-items-center gap-2">
+                        <asp:Label ID="lblUserGreeting" runat="server" CssClass="text-light small me-2" Visible="false"></asp:Label>
                         <asp:HyperLink ID="lnkLogin" runat="server" NavigateUrl="~/Login.aspx" CssClass="btn btn-outline-light btn-sm px-3">Log In</asp:HyperLink>
+                        <asp:LinkButton ID="btnLogout" runat="server" CssClass="btn btn-light btn-sm text-primary fw-semibold px-3" Visible="false" OnClick="btnLogout_Click">Log Out</asp:LinkButton>
                     </div>
                 </div>
             </div>
